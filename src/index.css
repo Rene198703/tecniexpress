@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@layer components {
+  .input { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:border-lime-600 focus:ring-2 focus:ring-lime-200; }
+  .btn { @apply rounded-lg bg-lime-700 px-4 py-2 font-medium text-white hover:bg-lime-800 disabled:opacity-50; }
+  .btn-2 { @apply rounded-lg border border-slate-300 bg-white px-4 py-2 font-medium hover:bg-slate-100 disabled:opacity-50; }
+  .card { @apply rounded-xl border border-slate-200 bg-white p-4; }
+  .badge { @apply inline-block rounded-full px-2 py-0.5 text-xs font-medium; }
+}
