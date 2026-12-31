@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import type { Client, Equipment } from '../types/maintenance';
 import Form from './Form';
+import { useMe } from '../lib/me';
 import { CLIENT_FIELDS } from './Clients';
 
 const EQUIPMENT_FIELDS = [
@@ -20,6 +21,8 @@ export default function ClientDetail() {
   const { id = '' } = useParams();
   const [editing, setEditing] = useState<'client' | 'new' | Equipment | null>(null);
   const cache = useQueryClient();
+  const me = useMe();
+  const canEdit = (row: object) => me.role === 'ADMIN' || (row as { created_by?: string }).created_by === me.id;
 
   const { data, error, isPending } = useQuery({
     queryKey: ['client', id],
@@ -50,7 +53,7 @@ export default function ClientDetail() {
         </div>
         <div className="flex gap-2">
           <Link className="btn-2" to={`/ordenes?client=${id}`}>Ver órdenes</Link>
-          <button className="btn-2" onClick={() => setEditing('client')}>Editar</button>
+          {canEdit(data) && <button className="btn-2" onClick={() => setEditing('client')}>Editar</button>}
         </div>
       </div>
       {editing === 'client' && (
@@ -76,7 +79,7 @@ export default function ClientDetail() {
       )}
       <div className="grid gap-3 sm:grid-cols-2">
         {data.equipment.filter((e) => !e.deleted_at).map((e) => (
-          <button key={e.id} className="card text-left hover:border-brand" onClick={() => setEditing(e)}>
+          <button key={e.id} className="card text-left enabled:hover:border-brand" disabled={!canEdit(e)} onClick={() => setEditing(e)}>
             <span className="block font-semibold">{e.alias}</span>
             <span className="block text-sm">{[e.equipment_type_raw, e.brand, e.model].filter(Boolean).join(' · ')}</span>
             <span className="block text-sm text-stone-500">Serie: {e.serial_number ?? 'sin dato'}</span>

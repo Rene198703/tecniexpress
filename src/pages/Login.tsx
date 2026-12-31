@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
+import { USER_DOMAIN } from '../lib/me';
 import { Logo } from '../components/ui';
 
 export default function Login() {
@@ -9,8 +10,9 @@ export default function Login() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({ email: String(f.get('email')), password: String(f.get('password')) });
-    setError(error ? 'Correo o contraseña incorrectos' : '');
+    const login = String(f.get('email')).trim().toLowerCase();
+    const { error } = await supabase.auth.signInWithPassword({ email: login.includes('@') ? login : login + USER_DOMAIN, password: String(f.get('password')) });
+    setError(error ? 'Usuario o contraseña incorrectos' : '');
     setBusy(false);
   }
   return (
@@ -29,8 +31,8 @@ export default function Login() {
       <section className="flex items-start justify-center p-6 lg:items-center">
         <form onSubmit={submit} className="w-full max-w-sm space-y-4">
           <h1>Ingresar</h1>
-          <label className="block text-sm font-semibold">Correo
-            <input className="input" name="email" type="email" autoComplete="username" required />
+          <label className="block text-sm font-semibold">Correo o usuario
+            <input className="input" name="email" autoCapitalize="none" autoComplete="username" required />
           </label>
           <label className="block text-sm font-semibold">Contraseña
             <input className="input" name="password" type="password" autoComplete="current-password" required />

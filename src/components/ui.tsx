@@ -2,6 +2,7 @@ const PATHS = {
   home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',
   orders: 'M8 4h8v3H8zM6 5H5v16h14V5h-1M8 12h8M8 16h5',
   clients: 'M4 21V5l8-2v18M12 9l8 2v10H3M7 8h2M7 12h2M7 16h2M15 14h2M15 18h2',
+  users: 'M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
   import: 'M12 3v12M7 10l5 5 5-5M4 21h16',
   out: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
   plus: 'M12 5v14M5 12h14',

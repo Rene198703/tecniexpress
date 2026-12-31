@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { compress, flagged, groupsFor, upload, useCatalog } from '../lib/data';
 import Signature from '../components/Signature';
 import Photos from '../components/Photos';
+import { useMe, type Me } from '../lib/me';
 import {
   CHECKLIST_LABEL, CHECKLIST_VALUES, ORDER_TYPE_LABEL,
   type ChecklistData, type ChecklistValue, type Equipment, type MaintenanceOrder, type OrderPhoto, type OrderType, type PhotoPhase,
@@ -24,15 +25,15 @@ interface State {
 const localNow = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 const remembered = (k: string, fallback = '') => { try { return localStorage.getItem(k) ?? fallback; } catch { return fallback; } };
 
-const blank = (): State => ({
+const blank = (me: Me): State => ({
   client_id: '', equipment_id: '', performed_at: localNow(), hour_meter: '',
-  technician_name: remembered('tech_name', TECHNICIANS[0]), technician_email: remembered('tech_email'),
-  technician_phones: remembered('tech_phones'), responsible_name: '',
+  technician_name: me.full_name, technician_email: me.email ?? '',
+  technician_phones: remembered(`tech_phones:${me.id}`, me.phones.join(', ')), responsible_name: '',
   failure_description: '', corrective_action: '', observations: '', checklist_data: {}, photos: [],
 });
 
-const fromOrder = (o: MaintenanceOrder): State => ({
-  ...blank(), client_id: o.client_id, equipment_id: o.equipment_id ?? '', performed_at: localNow(new Date(o.performed_at)),
+const fromOrder = (o: MaintenanceOrder, me: Me): State => ({
+  ...blank(me), client_id: o.client_id, equipment_id: o.equipment_id ?? '', performed_at: localNow(new Date(o.performed_at)),
   hour_meter: o.hour_meter?.toString() ?? '', technician_name: o.technician_name, technician_email: o.technician_email ?? '',
   technician_phones: o.technician_phones.join(', '), responsible_name: o.responsible_name ?? '',
   failure_description: o.failure_description ?? '', corrective_action: o.corrective_action ?? '',
@@ -44,6 +45,7 @@ export default function OrderForm() {
   const { type, id } = useParams();
   const [params] = useSearchParams();
   const source = id ?? params.get('from');
+  const me = useMe();
   const { data, error, isPending } = useQuery({
     queryKey: ['order-source', source],
     enabled: !!source,
@@ -59,8 +61,8 @@ export default function OrderForm() {
   const orderType = data?.order_type ?? (type as OrderType);
   let initial: State | null = null;
   if (data) {
-    initial = id ? fromOrder(data) : {
-      ...fromOrder(data), performed_at: localNow(), photos: [], hour_meter: '', responsible_name: '', signed_tech: false, signed_client: false,
+    initial = id ? fromOrder(data, me) : {
+      ...fromOrder(data, me), technician_name: me.full_name, technician_email: me.email ?? '', performed_at: localNow(), photos: [], hour_meter: '', responsible_name: '', signed_tech: false, signed_client: false,
     };
   }
   return <Wizard key={source ?? orderType} orderType={orderType} id={id} initial={initial} />;
@@ -69,10 +71,11 @@ export default function OrderForm() {
 function Wizard({ orderType, id, initial }: { orderType: OrderType; id?: string; initial: State | null }) {
   const corrective = orderType === 'CORRECTIVE';
   const [params] = useSearchParams();
-  const draftKey = `draft:${id ?? params.get('from') ?? orderType}`;
+  const me = useMe();
+  const draftKey = `draft:${me.id}:${id ?? params.get('from') ?? orderType}`;
   const [orderId] = useState(() => id ?? crypto.randomUUID());
   const [s, setS] = useState<State>(() => {
-    const base = initial ?? blank();
+    const base = initial ?? blank(me);
     try { return { ...base, ...JSON.parse(localStorage.getItem(draftKey) ?? '{}') }; } catch { return base; }
   });
   const [step, setStep] = useState(0);
@@ -161,9 +164,7 @@ function Wizard({ orderType, id, initial }: { orderType: OrderType; id?: string;
       setCreated(true);
       try {
         localStorage.removeItem(draftKey);
-        localStorage.setItem('tech_name', s.technician_name);
-        localStorage.setItem('tech_email', s.technician_email);
-        localStorage.setItem('tech_phones', s.technician_phones);
+        localStorage.setItem(`tech_phones:${me.id}`, s.technician_phones);
       } catch { /* sin almacenamiento */ }
       await cache.invalidateQueries();
       navigate(`/ordenes/${orderId}`);
