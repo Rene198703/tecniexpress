@@ -14,7 +14,7 @@ export default function Login() {
     setBusy(false);
   }
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
+    <div className="grid min-h-screen content-start lg:content-stretch lg:grid-cols-2">
       <section className="flex flex-col justify-between bg-graphite text-white">
         <div className="p-6 lg:p-10"><Logo className="text-3xl lg:text-4xl" /></div>
         <div className="hidden px-10 lg:block">
