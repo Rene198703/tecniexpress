@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { compress, flagged, groupsFor, upload, useCatalog } from '../lib/data';
 import Signature from '../components/Signature';
+import Photos from '../components/Photos';
 import {
   CHECKLIST_LABEL, CHECKLIST_VALUES, ORDER_TYPE_LABEL,
   type ChecklistData, type ChecklistValue, type Equipment, type MaintenanceOrder, type OrderPhoto, type OrderType, type PhotoPhase,
@@ -17,6 +18,7 @@ interface State {
   technician_name: string; technician_email: string; technician_phones: string; responsible_name: string;
   failure_description: string; corrective_action: string; observations: string;
   checklist_data: ChecklistData; photos: OrderPhoto[];
+  signed_tech?: boolean; signed_client?: boolean;
 }
 
 const localNow = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
@@ -35,6 +37,7 @@ const fromOrder = (o: MaintenanceOrder): State => ({
   technician_phones: o.technician_phones.join(', '), responsible_name: o.responsible_name ?? '',
   failure_description: o.failure_description ?? '', corrective_action: o.corrective_action ?? '',
   observations: o.observations ?? '', checklist_data: o.checklist_data, photos: o.photos,
+  signed_tech: !!o.signature_tech_url, signed_client: !!o.signature_client_url,
 });
 
 export default function OrderForm() {
@@ -57,7 +60,7 @@ export default function OrderForm() {
   let initial: State | null = null;
   if (data) {
     initial = id ? fromOrder(data) : {
-      ...fromOrder(data), performed_at: localNow(), photos: [], hour_meter: '', responsible_name: '',
+      ...fromOrder(data), performed_at: localNow(), photos: [], hour_meter: '', responsible_name: '', signed_tech: false, signed_client: false,
     };
   }
   return <Wizard key={source ?? orderType} orderType={orderType} id={id} initial={initial} />;
@@ -170,7 +173,7 @@ function Wizard({ orderType, id, initial }: { orderType: OrderType; id?: string;
     }
   }
 
-  const steps = ['Datos', corrective ? 'Trabajo' : `Chequeo ${done}/${total}`, 'Fotos y firmas', 'Resumen'];
+  const steps = ['Datos', corrective ? 'Trabajo' : `Chequeo ${done}/${total}`, 'Fotos y firma', 'Resumen'];
   const field = (label: string, k: 'performed_at' | 'hour_meter' | 'technician_email' | 'technician_phones' | 'responsible_name', inputType = 'text') => (
     <label className="text-sm font-medium">{label}
       <input className="input" type={inputType} value={s[k]} onChange={(e) => set(k, e.target.value)} />
@@ -285,21 +288,12 @@ function Wizard({ orderType, id, initial }: { orderType: OrderType; id?: string;
       {step === 2 && (
         <div className="space-y-3">
           {(['BEFORE', 'AFTER'] as const).map((phase) => (
-            <div key={phase} className="card space-y-2">
-              <h2 className="font-semibold">Fotos {phase === 'BEFORE' ? 'ANTES' : 'DESPUÉS'}</h2>
-              <input type="file" accept="image/*" multiple disabled={busy} onChange={(e) => addPhotos(phase, e.target.files)} />
-              {s.photos.map((p, i) => p.phase === phase && (
-                <div key={p.path} className="flex gap-2">
-                  <input className="input text-sm" placeholder="Pie de foto" value={p.caption ?? ''}
-                    onChange={(e) => set('photos', s.photos.map((x, j) => (j === i ? { ...x, caption: e.target.value } : x)))} />
-                  <button className="btn-2 text-sm" onClick={() => set('photos', s.photos.filter((_, j) => j !== i))}>Quitar</button>
-                </div>
-              ))}
-            </div>
+            <Photos key={phase} phase={phase} title={phase === 'BEFORE' ? 'Fotos antes' : 'Fotos después'}
+              photos={s.photos} busy={busy} onAdd={addPhotos} onChange={(v) => set('photos', v)} />
           ))}
           <div className="card grid gap-3 sm:grid-cols-2">
-            <Signature label="Firma del técnico" onChange={setSigTech} />
-            <Signature label="Firma del cliente" onChange={setSigClient} />
+            <Signature label="Firma del técnico" value={sigTech} saved={!!initial?.signed_tech} onChange={setSigTech} />
+            <Signature label="Firma del cliente" value={sigClient} saved={!!initial?.signed_client} onChange={setSigClient} />
             <p className="text-xs text-stone-500 sm:col-span-2">Guarda la orden antes de salir: las firmas no quedan en el autoguardado.</p>
           </div>
         </div>
