@@ -23,6 +23,8 @@ Deno.serve(async (req) => {
   if (password.length < 8) return reply({ error: 'La contraseña debe tener mínimo 8 caracteres' }, 400);
 
   if (body.action === 'password') {
+    const { data: target } = await admin.from('profiles').select('is_system').eq('id', String(body.id)).single();
+    if (target?.is_system && body.id !== caller.user.id) return reply({ error: 'No puedes cambiar esa contraseña' }, 403);
     const { error } = await admin.auth.admin.updateUserById(String(body.id), { password });
     return error ? reply({ error: error.message }, 400) : reply({ ok: true });
   }

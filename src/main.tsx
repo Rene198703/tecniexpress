@@ -20,7 +20,8 @@ import './index.css';
 const NAV = [
   ['/', 'Inicio', 'home'], ['/ordenes', 'Órdenes', 'orders'], ['/clientes', 'Clientes', 'clients'],
 ] as const;
-const ADMIN_NAV = [...NAV, ['/usuarios', 'Usuarios', 'users'], ['/importar', 'Importar', 'import']] as const;
+const ADMIN_NAV = [...NAV, ['/usuarios', 'Usuarios', 'users']] as const;
+const SYSTEM_NAV = [...ADMIN_NAV, ['/importar', 'Importar', 'import']] as const;
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000 } } });
 
@@ -59,7 +60,8 @@ function Shell({ userId }: { userId: string }) {
     );
   }
   const admin = me.role === 'ADMIN';
-  const nav = admin ? ADMIN_NAV : NAV;
+  const system = admin && !!me.is_system;
+  const nav = system ? SYSTEM_NAV : admin ? ADMIN_NAV : NAV;
   return (
     <MeContext.Provider value={me}>
     <HashRouter>
@@ -100,7 +102,7 @@ function Shell({ userId }: { userId: string }) {
           <Route path="/ordenes/nueva/:type" element={<OrderForm />} />
           <Route path="/ordenes/:id" element={<OrderDetail />} />
           <Route path="/ordenes/:id/editar" element={<OrderForm />} />
-          {admin && <Route path="/importar" element={<Import />} />}
+          {system && <Route path="/importar" element={<Import />} />}
           {admin && <Route path="/usuarios" element={<Users />} />}
         </Routes>
         </div>

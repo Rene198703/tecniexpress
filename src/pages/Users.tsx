@@ -84,10 +84,10 @@ export default function Users() {
               {u.username ?? u.email}, {u.role === 'ADMIN' ? 'administrador' : 'técnico'}{u.active ? '' : ', desactivado'}
             </span>
           </span>
-          <span className="flex gap-2">
+          {(!u.is_system || u.id === me.id) && <span className="flex gap-2">
             <button className="btn-2" disabled={busy} onClick={() => reset(u)}>Cambiar contraseña</button>
             {u.id !== me.id && <button className="btn-2" disabled={busy} onClick={() => toggle(u)}>{u.active ? 'Desactivar' : 'Activar'}</button>}
-          </span>
+          </span>}
         </div>
       ))}
     </div>
