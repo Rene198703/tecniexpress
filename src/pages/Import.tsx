@@ -70,7 +70,7 @@ export default function Import() {
 
   return (
     <div className="card space-y-3">
-      <h1 className="text-xl font-bold">Importar histórico de AppSheet</h1>
+      <h1>Importar histórico de AppSheet</h1>
       <p className="text-sm">Elige el archivo historico.json. Se puede repetir: no duplica órdenes.</p>
       <input type="file" accept="application/json" disabled={busy || !catalog.data} onChange={(e) => run(e.target.files?.[0])} />
       {log.map((l, i) => <p key={i} className="text-sm">{l}</p>)}

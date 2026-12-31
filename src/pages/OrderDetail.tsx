@@ -83,15 +83,15 @@ export default function OrderDetail() {
       <div className="card">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h1 className="text-xl font-bold">{o.doc_number ?? 'Borrador'}</h1>
-            <p className="text-sm text-slate-500">{ORDER_TYPE_LABEL[o.order_type]} · {fmtDate(o.performed_at)}</p>
+            <h1>{o.doc_number ?? 'Borrador'}</h1>
+            <p className="text-sm text-stone-500">{ORDER_TYPE_LABEL[o.order_type]} · {fmtDate(o.performed_at)}</p>
           </div>
-          <span className="badge bg-slate-100">{ORDER_STATUS_LABEL[o.status]}</span>
+          <span className="badge bg-stone-100">{ORDER_STATUS_LABEL[o.status]}</span>
         </div>
         <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
           {[['Cliente', o.client.name], ['Equipo', o.equipment?.alias], ['Marca', o.equipment_brand], ['Modelo', o.equipment_model],
             ['Serie', o.equipment_serial], ['Horómetro', o.hour_meter], ['Técnico', o.technician_name], ['Responsable', o.responsible_name],
-          ].map(([k, v]) => <div key={k}><dt className="text-slate-500">{k}</dt><dd className="font-medium">{v ?? '-'}</dd></div>)}
+          ].map(([k, v]) => <div key={k}><dt className="text-stone-500">{k}</dt><dd className="font-medium">{v ?? '-'}</dd></div>)}
         </dl>
         {o.voided_reason && <p className="mt-2 text-sm text-red-700">Anulada: {o.voided_reason}</p>}
       </div>
@@ -121,13 +121,13 @@ export default function OrderDetail() {
               <b>{CHECKLIST_LABEL[a.value]}</b> · {a.group} · {a.item} {a.comment}
             </p>
           ))}
-          {!flagged(groups, o.checklist_data).length && <p className="text-slate-500">Sin ítems A ni R.</p>}
+          {!flagged(groups, o.checklist_data).length && <p className="text-stone-500">Sin ítems A ni R.</p>}
         </div>
       )}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {images.data?.map((p) => <figure key={p.path}><img src={p.url} alt={p.caption ?? ''} className="rounded-lg" /><figcaption className="text-xs">{p.caption}</figcaption></figure>)}
       </div>
-      {legacyCount > 0 && <p className="text-sm text-slate-500">{legacyCount} fotos de AppSheet pendientes de migrar.</p>}
+      {legacyCount > 0 && <p className="text-sm text-stone-500">{legacyCount} fotos de AppSheet pendientes de migrar.</p>}
     </div>
   );
 }

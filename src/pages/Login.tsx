@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
+import { Logo } from '../components/ui';
 
 export default function Login() {
   const [error, setError] = useState('');
@@ -13,12 +14,31 @@ export default function Login() {
     setBusy(false);
   }
   return (
-    <form onSubmit={submit} className="card mx-auto mt-20 max-w-sm space-y-3">
-      <h1 className="text-xl font-bold">TecniExpress</h1>
-      <input className="input" name="email" type="email" placeholder="Correo" autoComplete="username" required />
-      <input className="input" name="password" type="password" placeholder="Contraseña" autoComplete="current-password" required />
-      {error && <p className="text-sm text-red-700">{error}</p>}
-      <button className="btn w-full" disabled={busy}>Ingresar</button>
-    </form>
+    <div className="grid min-h-screen lg:grid-cols-2">
+      <section className="flex flex-col justify-between bg-graphite text-white">
+        <div className="p-6 lg:p-10"><Logo className="text-3xl lg:text-4xl" /></div>
+        <div className="hidden px-10 lg:block">
+          <svg viewBox="0 0 320 200" fill="none" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" className="w-full max-w-sm text-lime" aria-hidden="true">
+            <path d="M40 150V95h45V45h70l20 55h25v50M85 95h90M95 45v50M215 20v145M230 20v145M230 165h70" />
+            <circle cx="72" cy="160" r="22" /><circle cx="172" cy="163" r="19" />
+          </svg>
+          <p className="mt-8 max-w-sm font-display text-3xl font-bold">Mantenimiento de montacargas, orden por orden.</p>
+        </div>
+        <div className="stripe h-3 lg:mt-10" />
+      </section>
+      <section className="flex items-start justify-center p-6 lg:items-center">
+        <form onSubmit={submit} className="w-full max-w-sm space-y-4">
+          <h1>Ingresar</h1>
+          <label className="block text-sm font-semibold">Correo
+            <input className="input" name="email" type="email" autoComplete="username" required />
+          </label>
+          <label className="block text-sm font-semibold">Contraseña
+            <input className="input" name="password" type="password" autoComplete="current-password" required />
+          </label>
+          {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+          <button className="btn w-full" disabled={busy}>{busy ? 'Ingresando...' : 'Ingresar'}</button>
+        </form>
+      </section>
+    </div>
   );
 }

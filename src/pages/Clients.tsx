@@ -39,6 +39,7 @@ export default function Clients() {
 
   return (
     <div className="space-y-3">
+      <h1>Clientes</h1>
       <div className="flex gap-2">
         <input className="input" placeholder="Buscar cliente, NIT o contacto" value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(0); }} />
@@ -55,12 +56,13 @@ export default function Clients() {
       {error && <p className="text-red-700">{error.message}</p>}
       {isPending && <p>Cargando...</p>}
       {data?.rows.map((c) => (
-        <Link key={c.id} to={`/clientes/${c.id}`} className="card flex items-center justify-between hover:border-lime-600">
-          <span>
+        <Link key={c.id} to={`/clientes/${c.id}`} className="card flex items-center gap-4 py-3! hover:border-brand">
+          <span className="grid size-11 shrink-0 place-items-center rounded-md bg-graphite font-display text-xl font-bold text-lime">{c.name.charAt(0)}</span>
+          <span className="min-w-0 flex-1">
             <span className="block font-semibold">{c.name}</span>
-            <span className="text-sm text-slate-500">{[c.tax_id, c.contact_name].filter(Boolean).join(' · ')}</span>
+            <span className="text-sm text-stone-500">{[c.tax_id, c.contact_name].filter(Boolean).join(' · ')}</span>
           </span>
-          <span className="rounded-full bg-lime-100 px-3 py-1 text-sm text-lime-900">
+          <span className="badge bg-stone-100 text-sm whitespace-nowrap">
             {(c.equipment as unknown as { count: number }[])[0]?.count ?? 0} equipos
           </span>
         </Link>

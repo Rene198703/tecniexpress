@@ -12,7 +12,12 @@ import Orders from './pages/Orders';
 import OrderForm from './pages/OrderForm';
 import OrderDetail from './pages/OrderDetail';
 import Import from './pages/Import';
+import { Icon, Logo } from './components/ui';
 import './index.css';
+
+const NAV = [
+  ['/', 'Inicio', 'home'], ['/ordenes', 'Órdenes', 'orders'], ['/clientes', 'Clientes', 'clients'], ['/importar', 'Importar', 'import'],
+] as const;
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000 } } });
 
@@ -31,14 +36,35 @@ function App() {
   if (!session) return <Login />;
   return (
     <HashRouter>
-      <header className="flex flex-wrap items-center gap-x-5 gap-y-2 bg-slate-900 px-4 py-3 text-white">
-        <Link to="/" className="mr-auto text-lg font-bold">Tecni<span className="text-lime-400">Express</span></Link>
-        {[['/', 'Inicio'], ['/ordenes', 'Órdenes'], ['/clientes', 'Clientes'], ['/importar', 'Importar']].map(([to, label]) => (
-          <NavLink key={to} to={to!} end={to === '/'} className={({ isActive }) => `text-sm ${isActive ? 'text-lime-400' : ''}`}>{label}</NavLink>
-        ))}
-        <button onClick={() => supabase.auth.signOut()} className="text-sm underline">Salir</button>
+      <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col bg-graphite text-white lg:flex">
+        <div className="stripe h-2" />
+        <Link to="/" className="px-6 py-6"><Logo /></Link>
+        <nav className="flex-1 space-y-1 px-3">
+          {NAV.map(([to, label, icon]) => (
+            <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) =>
+              `flex items-center gap-3 rounded-md px-3 py-2.5 font-medium ${isActive ? 'bg-lime text-graphite' : 'text-stone-300 hover:bg-white/10'}`}>
+              <Icon name={icon} />{label}
+            </NavLink>
+          ))}
+        </nav>
+        <button onClick={() => supabase.auth.signOut()} className="m-3 flex items-center gap-3 rounded-md px-3 py-2.5 text-stone-300 hover:bg-white/10">
+          <Icon name="out" />Cerrar sesión
+        </button>
+      </aside>
+      <header className="flex items-center justify-between bg-graphite px-4 py-3 text-white lg:hidden">
+        <Link to="/"><Logo /></Link>
+        <button onClick={() => supabase.auth.signOut()} aria-label="Cerrar sesión" className="p-2"><Icon name="out" /></button>
       </header>
-      <main className="mx-auto max-w-6xl p-4">
+      <nav className="fixed inset-x-0 bottom-0 z-20 grid h-16 grid-cols-4 border-t border-stone-200 bg-white lg:hidden">
+        {NAV.map(([to, label, icon]) => (
+          <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) =>
+            `flex flex-col items-center justify-center gap-1 text-xs font-semibold ${isActive ? 'bg-lime/30 text-brand' : 'text-stone-500'}`}>
+            <Icon name={icon} />{label}
+          </NavLink>
+        ))}
+      </nav>
+      <main className="p-4 pb-24 lg:ml-60 lg:p-8">
+        <div className="mx-auto max-w-5xl">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/clientes" element={<Clients />} />
@@ -49,6 +75,7 @@ function App() {
           <Route path="/ordenes/:id/editar" element={<OrderForm />} />
           <Route path="/importar" element={<Import />} />
         </Routes>
+        </div>
       </main>
     </HashRouter>
   );

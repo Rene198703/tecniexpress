@@ -15,7 +15,7 @@ export default function Signature({ label, onChange }: { label: string; onChange
           const c = ref.current!; c.getContext('2d')!.clearRect(0, 0, c.width, c.height); onChange(null);
         }}>Borrar</button>
       </div>
-      <canvas ref={ref} width={600} height={200} className="w-full touch-none rounded-lg border border-slate-300 bg-white"
+      <canvas ref={ref} width={600} height={200} className="w-full touch-none rounded-lg border border-stone-300 bg-white"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId); drawing.current = true;
           const x = e.currentTarget.getContext('2d')!; x.lineWidth = 3; x.lineCap = 'round'; x.beginPath(); x.moveTo(...point(e));

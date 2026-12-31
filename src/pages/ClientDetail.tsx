@@ -43,8 +43,8 @@ export default function ClientDetail() {
     <div className="space-y-3">
       <div className="card flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold">{data.name}</h1>
-          <p className="text-sm text-slate-500">
+          <h1>{data.name}</h1>
+          <p className="text-sm text-stone-500">
             {[data.tax_id, data.contact_name, data.contact_phone, data.address].filter(Boolean).join(' · ')}
           </p>
         </div>
@@ -76,10 +76,10 @@ export default function ClientDetail() {
       )}
       <div className="grid gap-3 sm:grid-cols-2">
         {data.equipment.filter((e) => !e.deleted_at).map((e) => (
-          <button key={e.id} className="card text-left hover:border-lime-600" onClick={() => setEditing(e)}>
+          <button key={e.id} className="card text-left hover:border-brand" onClick={() => setEditing(e)}>
             <span className="block font-semibold">{e.alias}</span>
             <span className="block text-sm">{[e.equipment_type_raw, e.brand, e.model].filter(Boolean).join(' · ')}</span>
-            <span className="block text-sm text-slate-500">Serie: {e.serial_number ?? 'sin dato'}</span>
+            <span className="block text-sm text-stone-500">Serie: {e.serial_number ?? 'sin dato'}</span>
           </button>
         ))}
       </div>

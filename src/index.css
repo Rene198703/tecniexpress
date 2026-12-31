@@ -1,8 +1,26 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Semi Condensed", "Barlow", ui-sans-serif, sans-serif;
+  --color-graphite: #18201c;
+  --color-concrete: #eef0ec;
+  --color-brand: #3f6b14;
+  --color-brand-dark: #2f520e;
+  --color-lime: #a6d94a;
+}
+
+body { @apply bg-concrete text-graphite antialiased; }
+h1, h2 { @apply font-display font-bold; }
+h1 { @apply text-2xl!; }
+h2 { @apply text-lg; }
+:focus-visible { outline: 3px solid var(--color-lime); outline-offset: 2px; }
+
 @layer components {
-  .input { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:border-lime-600 focus:ring-2 focus:ring-lime-200; }
-  .btn { @apply rounded-lg bg-lime-700 px-4 py-2 font-medium text-white hover:bg-lime-800 disabled:opacity-50; }
-  .btn-2 { @apply rounded-lg border border-slate-300 bg-white px-4 py-2 font-medium hover:bg-slate-100 disabled:opacity-50; }
-  .card { @apply rounded-xl border border-slate-200 bg-white p-4; }
-  .badge { @apply inline-block rounded-full px-2 py-0.5 text-xs font-medium; }
+  .input { @apply mt-1 w-full min-h-11 rounded-md border border-stone-300 bg-white px-3 py-2 text-base font-normal outline-none focus:border-brand focus:ring-2 focus:ring-lime; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 py-2 font-semibold text-white transition-colors hover:bg-brand-dark disabled:opacity-50; }
+  .btn-2 { @apply inline-flex min-h-11 items-center justify-center rounded-md border border-stone-300 bg-white px-4 py-2 font-semibold transition-colors hover:border-graphite disabled:opacity-40; }
+  .card { @apply rounded-lg border border-stone-200 bg-white p-4 sm:p-5; }
+  .badge { @apply inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold; }
+  .stripe { background: repeating-linear-gradient(-45deg, var(--color-lime) 0 10px, var(--color-graphite) 10px 20px); }
 }

@@ -10,7 +10,7 @@ import {
 } from '../types/maintenance';
 
 const TECHNICIANS = ['ALEXANDER MONTOYA', 'JEISSON GIRALDO', 'JOHN OSORIO'];
-const ACTIVE: Record<ChecklistValue, string> = { V: 'bg-lime-700 text-white', A: 'bg-amber-500 text-white', R: 'bg-red-600 text-white', NA: 'bg-slate-500 text-white' };
+const ACTIVE: Record<ChecklistValue, string> = { V: 'bg-brand text-white', A: 'bg-amber-500 text-white', R: 'bg-red-600 text-white', NA: 'bg-stone-500 text-white' };
 
 interface State {
   client_id: string; equipment_id: string; performed_at: string; hour_meter: string;
@@ -186,10 +186,10 @@ function Wizard({ orderType, id, initial }: { orderType: OrderType; id?: string;
 
   return (
     <div className="space-y-3">
-      <h1 className="text-xl font-bold">{ORDER_TYPE_LABEL[orderType]}</h1>
+      <h1>{ORDER_TYPE_LABEL[orderType]}</h1>
       <div className="grid grid-cols-4 gap-1">
         {steps.map((label, i) => (
-          <button key={i} onClick={() => setStep(i)} className={`rounded-lg p-2 text-sm font-medium ${i === step ? 'bg-slate-900 text-white' : 'bg-white'}`}>{label}</button>
+          <button key={i} onClick={() => setStep(i)} className={`rounded-lg p-2 text-sm font-medium ${i === step ? 'bg-graphite text-white' : 'bg-white'}`}>{label}</button>
         ))}
       </div>
 
@@ -208,7 +208,7 @@ function Wizard({ orderType, id, initial }: { orderType: OrderType; id?: string;
             </select>
           </label>
           {selected && (
-            <p className="rounded-lg bg-lime-50 p-3 text-sm sm:col-span-2">
+            <p className="rounded-lg bg-lime/15 p-3 text-sm sm:col-span-2">
               Marca: <b>{selected.brand ?? '-'}</b> · Modelo: <b>{selected.model ?? '-'}</b> · Serie: <b>{selected.serial_number ?? '-'}</b>
             </p>
           )}
@@ -239,7 +239,7 @@ function Wizard({ orderType, id, initial }: { orderType: OrderType; id?: string;
               const complete = g.items.every((it) => s.checklist_data[g.code]?.[it.code]);
               return (
                 <button key={g.id} onClick={() => setGroup(i)}
-                  className={`rounded-full px-3 py-1 text-xs whitespace-nowrap ${i === group ? 'bg-slate-900 text-white' : complete ? 'bg-lime-200' : 'bg-white'}`}>
+                  className={`rounded-full px-3 py-1 text-xs whitespace-nowrap ${i === group ? 'bg-graphite text-white' : complete ? 'bg-lime/50' : 'bg-white'}`}>
                   {g.name}
                 </button>
               );
@@ -255,13 +255,13 @@ function Wizard({ orderType, id, initial }: { orderType: OrderType; id?: string;
             {current.items.map((item) => {
               const entry = s.checklist_data[current.code]?.[item.code];
               return (
-                <div key={item.id} className="border-t border-slate-100 pt-2">
+                <div key={item.id} className="border-t border-stone-100 pt-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm">{item.name}</span>
                     <span className="flex gap-1">
                       {CHECKLIST_VALUES.map((v) => (
                         <button key={v} title={CHECKLIST_LABEL[v]} onClick={() => mark(current.code, item.code, v)}
-                          className={`h-10 w-12 rounded-lg border text-sm font-bold ${entry?.value === v ? ACTIVE[v] : 'border-slate-300 bg-white'}`}>
+                          className={`h-10 w-12 rounded-lg border text-sm font-bold ${entry?.value === v ? ACTIVE[v] : 'border-stone-300 bg-white'}`}>
                           {v === 'NA' ? 'N/A' : v}
                         </button>
                       ))}
@@ -300,7 +300,7 @@ function Wizard({ orderType, id, initial }: { orderType: OrderType; id?: string;
           <div className="card grid gap-3 sm:grid-cols-2">
             <Signature label="Firma del técnico" onChange={setSigTech} />
             <Signature label="Firma del cliente" onChange={setSigClient} />
-            <p className="text-xs text-slate-500 sm:col-span-2">Guarda la orden antes de salir: las firmas no quedan en el autoguardado.</p>
+            <p className="text-xs text-stone-500 sm:col-span-2">Guarda la orden antes de salir: las firmas no quedan en el autoguardado.</p>
           </div>
         </div>
       )}
@@ -320,7 +320,7 @@ function Wizard({ orderType, id, initial }: { orderType: OrderType; id?: string;
       )}
 
       {message && <p className="rounded-lg bg-red-100 p-3 text-sm text-red-800">{message}</p>}
-      <div className="sticky bottom-0 flex flex-wrap justify-end gap-2 bg-slate-50 py-3">
+      <div className="sticky bottom-16 flex justify-end gap-2 text-sm sm:text-base border-t border-stone-200 bg-concrete py-3 lg:bottom-0">
         {step < 3 && <button className="btn-2" onClick={() => setStep(step + 1)}>Siguiente</button>}
         <button className="btn-2" disabled={busy} onClick={() => save(false)}>Guardar borrador</button>
         <button className="btn" disabled={busy} onClick={() => save(true)}>{busy ? 'Guardando...' : 'Cerrar orden'}</button>

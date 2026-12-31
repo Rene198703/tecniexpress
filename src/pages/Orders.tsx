@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { safeTerm, supabase } from '../lib/supabase';
 import { fmtDate } from '../lib/data';
+import { Status } from '../components/ui';
 import { ORDER_STATUS_LABEL, ORDER_TYPE_LABEL, type OrderListRow } from '../types/maintenance';
 
 const PAGE = 25;
@@ -49,6 +50,7 @@ export default function Orders() {
 
   return (
     <div className="space-y-3">
+      <h1>Órdenes</h1>
       <div className="card grid gap-2 sm:grid-cols-3">
         <input className="input" placeholder="Buscar consecutivo" value={f('q')} onChange={(e) => set('q', e.target.value)} />
         <select className="input" value={f('client')} onChange={(e) => set('client', e.target.value)}>
@@ -71,32 +73,25 @@ export default function Orders() {
         </label>
       </div>
       {error && <p className="text-red-700">{error.message}</p>}
-      <div className="card overflow-x-auto p-0">
-        <table className="w-full min-w-[720px] text-left text-sm">
-          <thead className="bg-slate-100">
-            <tr>{['Consecutivo', 'Fecha', 'Cliente', 'Equipo', 'Técnico', 'Estado', ''].map((h) => <th key={h} className="p-3">{h}</th>)}</tr>
-          </thead>
-          <tbody>
-            {data?.rows.map((o) => (
-              <tr key={o.id} className="border-t border-slate-200 hover:bg-lime-50">
-                <td className="p-3 font-semibold whitespace-nowrap">{o.doc_number ?? 'Borrador'}</td>
-                <td className="p-3">{fmtDate(o.performed_at)}</td>
-                <td className="p-3">{o.client?.name}</td>
-                <td className="p-3">{o.equipment?.alias}</td>
-                <td className="p-3">{o.technician_name}</td>
-                <td className="p-3">
-                  <span className="badge bg-slate-100">{ORDER_STATUS_LABEL[o.status]}</span>
-                  {o.has_repair_items && <span className="badge ml-1 bg-red-100 text-red-800">R</span>}
-                </td>
-                <td className="p-3 whitespace-nowrap">
-                  <Link className="underline" to={`/ordenes/${o.id}`}>Ver / PDF</Link>
-                  <Link className="ml-3 underline" to={`/ordenes/nueva/${o.order_type}?from=${o.id}`}>Duplicar</Link>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {data && !data.rows.length && <p className="p-4 text-slate-500">No hay órdenes con estos filtros.</p>}
+      <div className="space-y-2">
+        {data?.rows.map((o) => (
+          <article key={o.id} className="card grid gap-2 md:grid-cols-[11rem_1fr_auto_auto] md:items-center md:gap-4">
+            <div>
+              <span className="block font-display text-lg font-bold">{o.doc_number ?? 'Borrador'}</span>
+              <span className="text-sm text-stone-500">{fmtDate(o.performed_at)}</span>
+            </div>
+            <div>
+              <span className="block font-semibold">{o.client?.name} <span className="font-normal text-stone-500">{o.equipment?.alias}</span></span>
+              <span className="text-sm text-stone-500">{ORDER_TYPE_LABEL[o.order_type]}, {o.technician_name}</span>
+            </div>
+            <Status status={o.status} repair={o.has_repair_items} />
+            <div className="flex gap-2">
+              <Link className="btn-2 flex-1 text-sm whitespace-nowrap" to={`/ordenes/${o.id}`}>Ver / PDF</Link>
+              <Link className="btn-2 flex-1 text-sm whitespace-nowrap" to={`/ordenes/nueva/${o.order_type}?from=${o.id}`}>Duplicar</Link>
+            </div>
+          </article>
+        ))}
+        {data && !data.rows.length && <p className="card text-stone-500">No hay órdenes con estos filtros.</p>}
       </div>
       <div className="flex items-center justify-between text-sm">
         <button className="btn-2" disabled={page === 0} onClick={() => setPage(page - 1)}>Anterior</button>
