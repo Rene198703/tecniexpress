@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { useCatalog } from '../lib/data';
+import LegacyPhotos from '../components/LegacyPhotos';
 import { LEGACY_CHECKLIST_MAP, type ChecklistData, type OrderType } from '../types/maintenance';
 
 interface Row {
@@ -69,11 +70,14 @@ export default function Import() {
   }
 
   return (
+    <div className="space-y-3">
     <div className="card space-y-3">
       <h1>Importar histórico de AppSheet</h1>
       <p className="text-sm">Elige el archivo historico.json. Se puede repetir: no duplica órdenes.</p>
       <input type="file" accept="application/json" disabled={busy || !catalog.data} onChange={(e) => run(e.target.files?.[0])} />
       {log.map((l, i) => <p key={i} className="text-sm">{l}</p>)}
+    </div>
+    <LegacyPhotos />
     </div>
   );
 }
