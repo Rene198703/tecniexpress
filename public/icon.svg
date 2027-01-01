@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#18201c"/>
+  <g transform="translate(-13 19)">
+  <g fill="#a6d94a">
+    <!-- cabina, contrapeso y techo protector -->
+    <path d="M104 318V258q0-22 22-22h38l16-100q3-16 20-16h82q16 0 20 16l24 100v82H104z M196 148l-14 88h128l-22-88z" fill-rule="evenodd"/>
+    <!-- mastil y horquilla -->
+    <rect x="340" y="104" width="26" height="262" rx="8"/>
+    <path d="M366 318h22v26h46a11 11 0 0 1 0 22h-68z"/>
+  </g>
+  <g fill="#18201c" stroke="#a6d94a" stroke-width="22">
+    <circle cx="160" cy="340" r="38"/><circle cx="286" cy="340" r="38"/>
+  </g>
+  </g>
+</svg>
