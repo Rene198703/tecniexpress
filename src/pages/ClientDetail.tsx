@@ -5,8 +5,9 @@ import { supabase } from '../lib/supabase';
 import type { Client, Equipment } from '../types/maintenance';
 import Form from './Form';
 import ZoomImg from '../components/ZoomImg';
+import EquipmentPhotoPicker from '../components/EquipmentPhotoPicker';
 import { useMe } from '../lib/me';
-import { isLegacyPath, signedUrl } from '../lib/data';
+import { compress, isLegacyPath, signedUrl, upload } from '../lib/data';
 
 function EquipmentPhoto({ path }: { path: string }) {
   const { data } = useQuery({ queryKey: ['equipment-photo', path], staleTime: 50 * 60_000, queryFn: () => signedUrl('equipment-photos', path) });
@@ -27,6 +28,7 @@ const EQUIPMENT_FIELDS = [
 export default function ClientDetail() {
   const { id = '' } = useParams();
   const [editing, setEditing] = useState<'client' | 'new' | Equipment | null>(null);
+  const [photo, setPhoto] = useState<File | null>(null);
   const cache = useQueryClient();
   const me = useMe();
   const canEdit = (row: object) => me.role === 'ADMIN' || (row as { created_by?: string }).created_by === me.id;
@@ -44,6 +46,7 @@ export default function ClientDetail() {
     await cache.invalidateQueries({ queryKey: ['client', id] });
     await cache.invalidateQueries({ queryKey: ['clients'] });
     setEditing(null);
+    setPhoto(null);
   }
 
   if (isPending) return <p>Cargando...</p>;
@@ -72,23 +75,29 @@ export default function ClientDetail() {
       )}
       <div className="flex items-center justify-between">
         <h2 className="font-semibold">Equipos ({data.equipment.length})</h2>
-        <button className="btn" onClick={() => setEditing('new')}>Nuevo equipo</button>
+        <button className="btn" onClick={() => { setPhoto(null); setEditing('new'); }}>Nuevo equipo</button>
       </div>
       {editing && editing !== 'client' && (
         <Form key={editing === 'new' ? 'new' : editing.id} fields={EQUIPMENT_FIELDS}
           initial={editing === 'new' ? undefined : editing} onCancel={() => setEditing(null)} onSave={async (v) => {
+            const equipmentId = editing === 'new' ? crypto.randomUUID() : editing.id;
+            const row = photo
+              ? { ...v, photo_url: await upload('equipment-photos', `${equipmentId}/foto-${Date.now()}.jpg`, await compress(photo)) }
+              : v;
             const { error } = editing === 'new'
-              ? await supabase.from('equipment').insert({ ...v, client_id: id })
-              : await supabase.from('equipment').update(v).eq('id', editing.id);
+              ? await supabase.from('equipment').insert({ ...row, id: equipmentId, client_id: id })
+              : await supabase.from('equipment').update(row).eq('id', equipmentId);
             if (error) throw error;
             await done();
-          }} />
+          }}>
+          {(editing === 'new' || !editing.photo_url || isLegacyPath(editing.photo_url)) && <EquipmentPhotoPicker file={photo} onPick={setPhoto} />}
+        </Form>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
         {data.equipment.filter((e) => !e.deleted_at).map((e) => (
           <div key={e.id} className="card space-y-2">
             {e.photo_url && !isLegacyPath(e.photo_url) && <EquipmentPhoto path={e.photo_url} />}
-            <button type="button" className="block w-full text-left enabled:hover:text-brand" disabled={!canEdit(e)} onClick={() => setEditing(e)}>
+            <button type="button" className="block w-full text-left enabled:hover:text-brand" disabled={!canEdit(e)} onClick={() => { setPhoto(null); setEditing(e); }}>
               <span className="block font-semibold">{e.alias}</span>
               <span className="block text-sm">{[e.equipment_type_raw, e.brand, e.model].filter(Boolean).join(' · ')}</span>
               <span className="block text-sm text-stone-500">Serie: {e.serial_number ?? 'sin dato'}</span>

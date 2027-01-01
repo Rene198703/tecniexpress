@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 
 export interface Field { name: string; label: string; required?: boolean }
 
@@ -7,11 +7,14 @@ interface Props {
   initial?: object;
   onSave: (values: Record<string, string | null>) => Promise<void>;
   onCancel: () => void;
+  children?: ReactNode;
 }
 
-export default function Form({ fields, initial, onSave, onCancel }: Props) {
+export default function Form({ fields, initial, onSave, onCancel, children }: Props) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const ref = useRef<HTMLFormElement>(null);
+  useEffect(() => { ref.current?.scrollIntoView({ block: 'start' }); }, []);
   const values = (initial ?? {}) as Record<string, unknown>;
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -25,7 +28,8 @@ export default function Form({ fields, initial, onSave, onCancel }: Props) {
     }
   }
   return (
-    <form onSubmit={submit} className="card grid gap-3 sm:grid-cols-2">
+    <form ref={ref} onSubmit={submit} className="card scroll-mt-20 grid gap-3 sm:grid-cols-2">
+      {children}
       {fields.map((f) => (
         <label key={f.name} className="text-sm font-medium">
           {f.label}
