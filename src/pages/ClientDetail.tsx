@@ -5,6 +5,12 @@ import { supabase } from '../lib/supabase';
 import type { Client, Equipment } from '../types/maintenance';
 import Form from './Form';
 import { useMe } from '../lib/me';
+import { isLegacyPath, signedUrl } from '../lib/data';
+
+function EquipmentPhoto({ path }: { path: string }) {
+  const { data } = useQuery({ queryKey: ['equipment-photo', path], staleTime: 50 * 60_000, queryFn: () => signedUrl('equipment-photos', path) });
+  return data ? <img src={data} alt="" loading="lazy" className="mb-2 h-32 w-full rounded-md object-cover" /> : null;
+}
 import { CLIENT_FIELDS } from './Clients';
 
 const EQUIPMENT_FIELDS = [
@@ -80,6 +86,7 @@ export default function ClientDetail() {
       <div className="grid gap-3 sm:grid-cols-2">
         {data.equipment.filter((e) => !e.deleted_at).map((e) => (
           <button key={e.id} className="card text-left enabled:hover:border-brand" disabled={!canEdit(e)} onClick={() => setEditing(e)}>
+            {e.photo_url && !isLegacyPath(e.photo_url) && <EquipmentPhoto path={e.photo_url} />}
             <span className="block font-semibold">{e.alias}</span>
             <span className="block text-sm">{[e.equipment_type_raw, e.brand, e.model].filter(Boolean).join(' · ')}</span>
             <span className="block text-sm text-stone-500">Serie: {e.serial_number ?? 'sin dato'}</span>

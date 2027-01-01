@@ -44,7 +44,7 @@ export async function upload(bucket: string, path: string, blob: Blob) {
 }
 
 /** Reduce la foto de la camara a JPEG de maximo 1600 px. */
-export async function compress(file: File): Promise<Blob> {
+export async function compress(file: Blob): Promise<Blob> {
   const img = await createImageBitmap(file);
   const k = Math.min(1, 1600 / Math.max(img.width, img.height));
   const c = document.createElement('canvas');
