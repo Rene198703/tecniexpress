@@ -31,7 +31,7 @@ export default function Login() {
       <section className="flex items-start justify-center p-6 lg:items-center">
         <form onSubmit={submit} className="w-full max-w-sm space-y-4">
           <h1>Ingresar</h1>
-          <label className="block text-sm font-semibold">Correo o usuario
+          <label className="block text-sm font-semibold">Usuario o correo
             <input className="input" name="email" autoCapitalize="none" autoComplete="username" required />
           </label>
           <label className="block text-sm font-semibold">Contraseña

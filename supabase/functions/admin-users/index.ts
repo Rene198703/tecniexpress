@@ -29,18 +29,19 @@ Deno.serve(async (req) => {
     return error ? reply({ error: error.message }, 400) : reply({ ok: true });
   }
 
-  const login = String(body.login ?? '').trim().toLowerCase();
+  const username = String(body.username ?? '').trim().toLowerCase();
   const fullName = String(body.full_name ?? '').trim();
-  const isEmail = login.includes('@');
-  if (!fullName || (!isEmail && !/^[a-z0-9._-]{3,30}$/.test(login))) {
+  const contact = String(body.email ?? '').trim().toLowerCase();
+  const phone = String(body.phone ?? '').trim();
+  if (!fullName || !/^[a-z0-9._-]{3,30}$/.test(username)) {
     return reply({ error: 'Falta el nombre o el usuario no es válido (3 a 30 letras o números, sin espacios)' }, 400);
   }
-  const email = isEmail ? login : `${login}@usuarios.tecniexpress.netlify.app`;
+  const email = `${username}@usuarios.tecniexpress.netlify.app`;
   const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
-  if (error) return reply({ error: error.message }, 400);
+  if (error) return reply({ error: error.code === 'email_exists' ? 'Ese usuario ya existe' : error.message }, 400);
 
   const { error: profileError } = await admin.from('profiles').insert({
-    id: data.user.id, full_name: fullName, email: isEmail ? email : null, username: isEmail ? null : login,
+    id: data.user.id, full_name: fullName, username, email: contact || null, phones: phone ? [phone] : [],
     role: body.role === 'ADMIN' ? 'ADMIN' : 'TECHNICIAN',
   });
   if (profileError) {

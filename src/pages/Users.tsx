@@ -53,6 +53,16 @@ export default function Users() {
     if (password) void run(() => call({ action: 'password', id: u.id, password }), 'Contraseña cambiada');
   };
 
+  const editPhone = (u: Row) => {
+    const phone = window.prompt(`Teléfono de ${u.full_name}`, u.phones.join(', '));
+    if (phone === null) return;
+    void run(async () => {
+      const { error } = await supabase.from('profiles').update({ phones: phone.split(',').map((p) => p.trim()).filter(Boolean) }).eq('id', u.id);
+      if (error) throw error;
+      await cache.invalidateQueries({ queryKey: ['me'] });
+    }, 'Teléfono guardado');
+  };
+
   return (
     <div className="space-y-3">
       <h1>Usuarios</h1>
@@ -60,8 +70,14 @@ export default function Users() {
         <label className="text-sm font-semibold">Nombre completo
           <input className="input" name="full_name" required />
         </label>
-        <label className="text-sm font-semibold">Correo o usuario
-          <input className="input" name="login" autoCapitalize="none" autoComplete="off" required />
+        <label className="text-sm font-semibold">Usuario (para ingresar)
+          <input className="input" name="username" autoCapitalize="none" autoComplete="off" pattern="[A-Za-z0-9._\-]{3,30}" title="3 a 30 letras o números, sin espacios" required />
+        </label>
+        <label className="text-sm font-semibold">Teléfono
+          <input className="input" name="phone" type="tel" autoComplete="off" />
+        </label>
+        <label className="text-sm font-semibold">Correo (opcional)
+          <input className="input" name="email" type="email" autoComplete="off" />
         </label>
         <label className="text-sm font-semibold">Contraseña (mínimo 8)
           <input className="input" name="password" type="password" autoComplete="new-password" minLength={8} required />
@@ -81,10 +97,11 @@ export default function Users() {
           <span>
             <span className="block font-semibold">{u.full_name}</span>
             <span className="text-sm text-stone-500">
-              {u.username ?? u.email}, {u.role === 'ADMIN' ? 'administrador' : 'técnico'}{u.active ? '' : ', desactivado'}
+              {[u.username ?? u.email, u.phones.join(' / '), u.role === 'ADMIN' ? 'administrador' : 'técnico', u.active ? '' : 'desactivado'].filter(Boolean).join(', ')}
             </span>
           </span>
-          {(!u.is_system || u.id === me.id) && <span className="flex gap-2">
+          {(!u.is_system || u.id === me.id) && <span className="flex flex-wrap gap-2">
+            <button className="btn-2" disabled={busy} onClick={() => editPhone(u)}>Teléfono</button>
             <button className="btn-2" disabled={busy} onClick={() => reset(u)}>Cambiar contraseña</button>
             {u.id !== me.id && <button className="btn-2" disabled={busy} onClick={() => toggle(u)}>{u.active ? 'Desactivar' : 'Activar'}</button>}
           </span>}
