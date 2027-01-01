@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { flagged, fmtDate, groupsFor, isLegacyPath, signedUrl, upload, useCatalog } from '../lib/data';
+import ZoomImg from '../components/ZoomImg';
 import { CHECKLIST_LABEL, ORDER_STATUS_LABEL, ORDER_TYPE_LABEL, type MaintenanceOrder } from '../types/maintenance';
 
 type Full = MaintenanceOrder & { client: { name: string }; equipment: { alias: string | null } | null };
@@ -125,7 +126,7 @@ export default function OrderDetail() {
         </div>
       )}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {images.data?.map((p) => <figure key={p.path}><img src={p.url} alt={p.caption ?? ''} className="rounded-lg" /><figcaption className="text-xs">{p.caption}</figcaption></figure>)}
+        {images.data?.map((p) => <figure key={p.path}><ZoomImg src={p.url} alt={p.caption ?? 'Foto'} className="aspect-square w-full rounded-lg bg-stone-200 object-contain" /><figcaption className="text-xs">{p.caption}</figcaption></figure>)}
       </div>
       {legacyCount > 0 && <p className="text-sm text-stone-500">{legacyCount} fotos de AppSheet pendientes de migrar.</p>}
     </div>

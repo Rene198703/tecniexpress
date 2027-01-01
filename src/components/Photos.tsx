@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { isLegacyPath, signedUrl } from '../lib/data';
 import type { OrderPhoto, PhotoPhase } from '../types/maintenance';
+import ZoomImg from './ZoomImg';
 
 interface Props {
   phase: PhotoPhase;
@@ -13,7 +14,7 @@ interface Props {
 
 function Thumb({ path }: { path: string }) {
   const { data } = useQuery({ queryKey: ['thumb', path], enabled: !isLegacyPath(path), queryFn: () => signedUrl('order-photos', path) });
-  return <img src={data} alt="" className="size-20 shrink-0 rounded-md bg-stone-200 object-cover" />;
+  return <ZoomImg src={data} alt="Foto" className="size-20 rounded-md bg-stone-200 object-cover" />;
 }
 
 export default function Photos({ phase, title, photos, busy, onAdd, onChange }: Props) {

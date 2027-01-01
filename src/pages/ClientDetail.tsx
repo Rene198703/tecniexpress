@@ -4,12 +4,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import type { Client, Equipment } from '../types/maintenance';
 import Form from './Form';
+import ZoomImg from '../components/ZoomImg';
 import { useMe } from '../lib/me';
 import { isLegacyPath, signedUrl } from '../lib/data';
 
 function EquipmentPhoto({ path }: { path: string }) {
   const { data } = useQuery({ queryKey: ['equipment-photo', path], staleTime: 50 * 60_000, queryFn: () => signedUrl('equipment-photos', path) });
-  return data ? <img src={data} alt="" loading="lazy" className="mb-2 h-32 w-full rounded-md object-cover" /> : null;
+  return data ? <ZoomImg src={data} alt="Foto del equipo" className="h-56 w-full rounded-md bg-stone-100 object-contain" /> : null;
 }
 import { CLIENT_FIELDS } from './Clients';
 
@@ -50,7 +51,7 @@ export default function ClientDetail() {
 
   return (
     <div className="space-y-3">
-      <div className="card flex items-start justify-between gap-3">
+      <div className="card flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1>{data.name}</h1>
           <p className="text-sm text-stone-500">
@@ -85,12 +86,14 @@ export default function ClientDetail() {
       )}
       <div className="grid gap-3 sm:grid-cols-2">
         {data.equipment.filter((e) => !e.deleted_at).map((e) => (
-          <button key={e.id} className="card text-left enabled:hover:border-brand" disabled={!canEdit(e)} onClick={() => setEditing(e)}>
+          <div key={e.id} className="card space-y-2">
             {e.photo_url && !isLegacyPath(e.photo_url) && <EquipmentPhoto path={e.photo_url} />}
-            <span className="block font-semibold">{e.alias}</span>
-            <span className="block text-sm">{[e.equipment_type_raw, e.brand, e.model].filter(Boolean).join(' · ')}</span>
-            <span className="block text-sm text-stone-500">Serie: {e.serial_number ?? 'sin dato'}</span>
-          </button>
+            <button type="button" className="block w-full text-left enabled:hover:text-brand" disabled={!canEdit(e)} onClick={() => setEditing(e)}>
+              <span className="block font-semibold">{e.alias}</span>
+              <span className="block text-sm">{[e.equipment_type_raw, e.brand, e.model].filter(Boolean).join(' · ')}</span>
+              <span className="block text-sm text-stone-500">Serie: {e.serial_number ?? 'sin dato'}</span>
+            </button>
+          </div>
         ))}
       </div>
     </div>
