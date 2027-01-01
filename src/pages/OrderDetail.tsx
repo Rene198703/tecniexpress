@@ -100,7 +100,7 @@ export default function OrderDetail() {
         <button className="btn" disabled={busy || !catalog.data} onClick={() => makePdf('view')}>Vista previa PDF</button>
         <button className="btn-2" disabled={busy || !catalog.data} onClick={() => makePdf('download')}>Descargar</button>
         <button className="btn-2" disabled={busy || !catalog.data} onClick={() => makePdf('save')}>Guardar en la nube</button>
-        {o.status === 'DRAFT' && <Link className="btn-2" to={`/ordenes/${id}/editar`}>Editar</Link>}
+        {o.status !== 'VOIDED' && <Link className="btn-2" to={`/ordenes/${id}/editar`}>Editar</Link>}
         <Link className="btn-2" to={`/ordenes/nueva/${o.order_type}?from=${id}`}>Duplicar</Link>
         {o.status !== 'VOIDED' && <button className="btn-2 text-red-700" onClick={voidOrder}>Anular</button>}
       </div>

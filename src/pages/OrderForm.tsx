@@ -65,14 +65,15 @@ export default function OrderForm() {
       ...fromOrder(data, me), technician_name: me.full_name, technician_email: me.email ?? '', performed_at: localNow(), photos: [], hour_meter: '', responsible_name: '', signed_tech: false, signed_client: false,
     };
   }
-  return <Wizard key={source ?? orderType} orderType={orderType} id={id} initial={initial} />;
+  return <Wizard key={source ?? orderType} orderType={orderType} id={id} initial={initial} closed={id && data?.status === 'COMPLETED' ? data.updated_at : undefined} />;
 }
 
-function Wizard({ orderType, id, initial }: { orderType: OrderType; id?: string; initial: State | null }) {
+function Wizard({ orderType, id, initial, closed }: { orderType: OrderType; id?: string; initial: State | null; closed?: string }) {
   const corrective = orderType === 'CORRECTIVE';
   const [params] = useSearchParams();
   const me = useMe();
-  const draftKey = `draft:${me.id}:${id ?? params.get('from') ?? orderType}`;
+  // En una orden cerrada el autoguardado vale solo para la versión que se abrió.
+  const draftKey = `draft:${me.id}:${id ?? params.get('from') ?? orderType}${closed ? `:${closed}` : ''}`;
   const [orderId] = useState(() => id ?? crypto.randomUUID());
   const [s, setS] = useState<State>(() => {
     const base = initial ?? blank(me);
@@ -137,9 +138,11 @@ function Wizard({ orderType, id, initial }: { orderType: OrderType; id?: string;
   async function save(close: boolean) {
     setMessage('');
     if (!s.client_id || !s.equipment_id) return setMessage('Elige cliente y equipo en el paso Datos.');
-    if (close && corrective && (!s.failure_description.trim() || !s.corrective_action.trim())) return setMessage('Falta la falla o el correctivo.');
-    if (close && !corrective && done < total && !window.confirm(`Faltan ${total - done} ítems sin marcar. ¿Cerrar así?`)) return;
-    if (close && !window.confirm('Al cerrar la orden ya no se puede editar. ¿Continuar?')) return;
+    if ((close || closed) && corrective && (!s.failure_description.trim() || !s.corrective_action.trim())) return setMessage('Falta la falla o el correctivo.');
+    if (close && !closed && !corrective && done < total && !window.confirm(`Faltan ${total - done} ítems sin marcar. ¿Cerrar así?`)) return;
+    if (close && !closed && !window.confirm('¿Cerrar la orden? Los cambios posteriores piden un motivo.')) return;
+    const reason = closed ? window.prompt('Motivo del cambio')?.trim() : undefined;
+    if (closed && !reason) return;
     setBusy(true);
     try {
       const { data: user } = await supabase.auth.getUser();
@@ -152,10 +155,14 @@ function Wizard({ orderType, id, initial }: { orderType: OrderType; id?: string;
         technician_name: s.technician_name, technician_email: s.technician_email || null,
         technician_phones: s.technician_phones.split(',').map((p) => p.trim()).filter(Boolean),
         responsible_name: s.responsible_name || null,
-        equipment_brand: selected?.brand ?? null, equipment_model: selected?.model ?? null, equipment_serial: selected?.serial_number ?? null,
+        // La orden cerrada conserva marca, modelo y serie originales si no se cambia de equipo.
+        ...(closed && s.equipment_id === initial?.equipment_id ? {} : {
+          equipment_brand: selected?.brand ?? null, equipment_model: selected?.model ?? null, equipment_serial: selected?.serial_number ?? null,
+        }),
         checklist_data: s.checklist_data, failure_description: s.failure_description || null,
         corrective_action: s.corrective_action || null, observations: s.observations || null,
         photos: s.photos, status: close ? 'COMPLETED' : 'DRAFT', ...signatures,
+        ...(closed ? { edit_reason: reason, edited_at: new Date().toISOString(), pdf_url: null, pdf_generated_at: null } : {}),
       };
       const { error } = created
         ? await supabase.from('maintenance_orders').update(row).eq('id', orderId)
@@ -190,7 +197,7 @@ function Wizard({ orderType, id, initial }: { orderType: OrderType; id?: string;
 
   return (
     <div className="space-y-3">
-      <h1>{ORDER_TYPE_LABEL[orderType]}</h1>
+      <h1>{closed ? 'Editar · ' : ''}{ORDER_TYPE_LABEL[orderType]}</h1>
       <div className="grid grid-cols-4 gap-1">
         {steps.map((label, i) => (
           <button key={i} onClick={() => setStep(i)} className={`rounded-lg p-2 text-sm font-medium ${i === step ? 'bg-graphite text-white' : 'bg-white'}`}>{label}</button>
@@ -317,8 +324,8 @@ function Wizard({ orderType, id, initial }: { orderType: OrderType; id?: string;
       {message && <p className="rounded-lg bg-red-100 p-3 text-sm text-red-800">{message}</p>}
       <div className="sticky bottom-16 flex justify-end gap-2 text-sm sm:text-base border-t border-stone-200 bg-concrete py-3 lg:bottom-0">
         {step < 3 && <button className="btn-2" onClick={() => setStep(step + 1)}>Siguiente</button>}
-        <button className="btn-2" disabled={busy} onClick={() => save(false)}>Guardar borrador</button>
-        <button className="btn" disabled={busy} onClick={() => save(true)}>{busy ? 'Guardando...' : 'Cerrar orden'}</button>
+        {!closed && <button className="btn-2" disabled={busy} onClick={() => save(false)}>Guardar borrador</button>}
+        <button className="btn" disabled={busy} onClick={() => save(true)}>{busy ? 'Guardando...' : closed ? 'Guardar cambios' : 'Cerrar orden'}</button>
       </div>
     </div>
   );
